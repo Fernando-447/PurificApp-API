@@ -167,5 +167,43 @@ fun Route.pedidoRoutes() {
                 call.respond(HttpStatusCode.InternalServerError, mapOf("error" to "Error al marcar como entregado"))
             }
         }
+
+        // Cancelar pedido
+        patch("/{id}/cancelar") {
+            try {
+                val id = call.parameters["id"]?.toIntOrNull()
+                    ?: return@patch call.respond(HttpStatusCode.BadRequest, mapOf("error" to "ID inválido"))
+
+                val body = call.receive<Map<String, String>>()
+                val motivo = body["motivo"] ?: ""
+
+                val resultado = pedidoService.cancelarPedido(id, motivo)
+
+                // Convertir a un mapa con tipos consistentes
+                val response = if (resultado["success"] as? Boolean == true) {
+                    mapOf(
+                        "success" to "true",
+                        "message" to (resultado["message"] as? String ?: "Pedido cancelado")
+                    )
+                } else {
+                    mapOf(
+                        "success" to "false",
+                        "error" to (resultado["error"] as? String ?: "Error al cancelar")
+                    )
+                }
+
+                if (resultado["success"] as? Boolean == true) {
+                    call.respond(HttpStatusCode.OK, response)
+                } else {
+                    call.respond(HttpStatusCode.BadRequest, response)
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                call.respond(
+                    HttpStatusCode.InternalServerError,
+                    mapOf("success" to "false", "error" to "Error: ${e.message}")
+                )
+            }
+        }
     }
 }

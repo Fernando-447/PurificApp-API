@@ -89,7 +89,6 @@ class ProductoService {
         }
     }
 
-    // ✅ CORREGIDO
     suspend fun createProducto(request: ProductoRequest): Producto? {
         val nuevoId = dbQuery { connection ->
             val statement = connection.prepareStatement(
@@ -174,6 +173,25 @@ class ProductoService {
             statement.setInt(1, cantidad)
             statement.setInt(2, productoId)
             statement.setInt(3, cantidad)
+
+            statement.executeUpdate() > 0
+        }
+    }
+
+    /**
+     * Aumenta el stock de un producto (para restaurar en cancelaciones)
+     */
+    suspend fun aumentarStock(productoId: Int, cantidad: Int): Boolean {
+        return dbQuery { connection ->
+            val statement = connection.prepareStatement(
+                """
+                UPDATE productos 
+                SET stock = stock + ? 
+                WHERE id = ?
+                """
+            )
+            statement.setInt(1, cantidad)
+            statement.setInt(2, productoId)
 
             statement.executeUpdate() > 0
         }

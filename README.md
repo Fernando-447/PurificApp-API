@@ -1,45 +1,61 @@
 # Purificapp-api
 
-This project was created using the [Ktor Project Generator](https://start.ktor.io).
+API RESTful desarrollada con Ktor para la gestión de la aplicación de purificadoras de agua "PurificApp". Este backend maneja la lógica de negocio, autenticación de usuarios, gestión de pedidos y comunicación con la base de datos MySQL.
 
-Here are some useful links to get you started:
+## 🚀 Características Principales
 
-- [Ktor Documentation](https://ktor.io/docs/home.html)
-- [Ktor GitHub page](https://github.com/ktorio/ktor)
-- The [Ktor Slack chat](https://app.slack.com/client/T09229ZC6/C0A974TJ9). You'll need
-  to [request an invite](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up) to join.
+*   **Autenticación Segura:** Gestión de usuarios (clientes, repartidores, administradores) con JWT.
+*   **Gestión de Pedidos:** Creación, actualización y seguimiento de pedidos de agua.
+*   **Geolocalización:** Almacenamiento y recuperación de direcciones de entrega.
+*   **Catálogo de Productos:** Administración de productos y precios.
+*   **Estadísticas:** Endpoints para reportes de ventas y actividad.
 
-## Features
+## 🛠️ Tecnologías Utilizadas
 
-Here's a list of features included in this project:
+*   **Lenguaje:** Kotlin
+*   **Framework:** Ktor (Server)
+*   **Base de Datos:** MySQL
+*   **ORM:** Exposed
+*   **Serialización:** Kotlinx Serialization (JSON)
+*   **Build Tool:** Gradle (Kotlin DSL)
 
-| Name                                                                   | Description                                                                        |
-|------------------------------------------------------------------------|------------------------------------------------------------------------------------|
-| [Routing](https://start.ktor.io/p/routing)                             | Provides a structured routing DSL                                                  |
-| [Content Negotiation](https://start.ktor.io/p/content-negotiation)     | Provides automatic content conversion according to Content-Type and Accept headers |
-| [kotlinx.serialization](https://start.ktor.io/p/kotlinx-serialization) | Handles JSON serialization using kotlinx.serialization library                     |
-| [CORS](https://start.ktor.io/p/cors)                                   | Enables Cross-Origin Resource Sharing (CORS)                                       |
-| [Call Logging](https://start.ktor.io/p/call-logging)                   | Logs client requests                                                               |
-| [Default Headers](https://start.ktor.io/p/default-headers)             | Adds a default set of headers to HTTP responses                                    |
+## 📋 Requisitos Previos
 
-## Building & Running
+*   JDK 11 o superior
+*   MySQL Server corriendo localmente o en remoto
+*   IntelliJ IDEA (Recomendado)
 
-To build or run the project, use one of the following tasks:
+## 🔧 Instalación y Ejecución
 
-| Task                                    | Description                                                          |
-|-----------------------------------------|----------------------------------------------------------------------|
-| `./gradlew test`                        | Run the tests                                                        |
-| `./gradlew build`                       | Build everything                                                     |
-| `./gradlew buildFatJar`                 | Build an executable JAR of the server with all dependencies included |
-| `./gradlew buildImage`                  | Build the docker image to use with the fat JAR                       |
-| `./gradlew publishImageToLocalRegistry` | Publish the docker image locally                                     |
-| `./gradlew run`                         | Run the server                                                       |
-| `./gradlew runDocker`                   | Run using the local docker image                                     |
+1.  **Clonar el repositorio:**
+    ```bash
+    git clone https://github.com/tu-usuario/purificapp-api.git
+    cd purificapp-api
+    ```
 
-If the server starts successfully, you'll see the following output:
+2.  **Configurar Base de Datos:**
+    Asegúrate de tener una base de datos MySQL creada y actualiza las credenciales en el archivo de configuración (si aplica) o variables de entorno.
 
-```
-2024-12-04 14:32:45.584 [main] INFO  Application - Application started in 0.303 seconds.
-2024-12-04 14:32:45.682 [main] INFO  Application - Responding at http://0.0.0.0:8080
-```
+3.  **Ejecutar el servidor:**
+    ```bash
+    ./gradlew run
+    ```
+    El servidor iniciará en `http://0.0.0.0:8080`.
 
+4.  **Exponer con Ngrok (Opcional/Remoto):**
+    Si necesitas acceder a la API desde un dispositivo físico o internet:
+    ```bash
+    ngrok http 8080
+    ```
+    Copia la URL generada (ej. `https://xxxx-xx-xx.ngrok-free.app`) y actualízala en la configuración de la App Móvil.
+
+## 📂 Estructura del Proyecto
+
+*   `src/main/kotlin/models`: Clases de datos y tablas de la base de datos.
+*   `src/main/kotlin/routes`: Definición de endpoints de la API.
+*   `src/main/kotlin/services`: Lógica de negocio y acceso a datos.
+*   `src/main/kotlin/plugins`: Configuración de Ktor (Routing, Serialization, Security).
+
+## 📸 Evidencias
+
+Las capturas de pantalla del funcionamiento de la API (Postman/Swagger) se encuentran en la carpeta `docs/screenshots`.

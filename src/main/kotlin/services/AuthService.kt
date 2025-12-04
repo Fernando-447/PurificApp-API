@@ -8,7 +8,11 @@ import java.sql.Statement
 class AuthService {
 
     /**
-     * Login de usuario
+     * Autentica a un usuario verificando sus credenciales (email y password).
+     *
+     * @param email El correo electrónico del usuario.
+     * @param password La contraseña del usuario.
+     * @return Un objeto [LoginResponse] indicando el éxito o fallo y los datos del usuario si aplica.
      */
     suspend fun login(email: String, password: String): LoginResponse {
         return dbQuery { connection ->
@@ -46,11 +50,14 @@ class AuthService {
     }
 
     /**
-     * Registro de nuevo usuario
+     * Registra un nuevo usuario en el sistema.
+     * Si el tipo de usuario es "repartidor", también crea el registro correspondiente en la tabla de repartidores.
+     *
+     * @param request Objeto [RegisterRequest] con los datos del nuevo usuario.
+     * @return Un objeto [LoginResponse] indicando el resultado del registro.
      */
     suspend fun register(request: RegisterRequest): LoginResponse {
         return dbQuery { connection ->
-            // Verificar si el email ya existe
             val checkStatement = connection.prepareStatement(
                 "SELECT id FROM usuarios WHERE email = ?"
             )
@@ -64,7 +71,6 @@ class AuthService {
                 )
             }
 
-            // Insertar nuevo usuario
             val statement = connection.prepareStatement(
                 """
                 INSERT INTO usuarios (nombre, email, telefono, password, tipo_usuario) 
@@ -84,6 +90,21 @@ class AuthService {
             val generatedKeys = statement.generatedKeys
             if (generatedKeys.next()) {
                 val nuevoId = generatedKeys.getInt(1)
+
+                // Si es repartidor, crear en tabla repartidores
+                if (request.tipoUsuario == "repartidor") {
+                    val purificadoraId = 1  // Por defecto
+                    
+                    val repartidorStatement = connection.prepareStatement(
+                        """
+                        INSERT INTO repartidores (usuario_id, purificadora_id, zona_asignada, disponible, pedidos_completados)
+                        VALUES (?, ?, '', TRUE, 0)
+                        """
+                    )
+                    repartidorStatement.setInt(1, nuevoId)
+                    repartidorStatement.setInt(2, purificadoraId)
+                    repartidorStatement.executeUpdate()
+                }
 
                 val usuario = Usuario(
                     id = nuevoId,
@@ -109,7 +130,10 @@ class AuthService {
     }
 
     /**
-     * Obtener usuario por ID
+     * Obtiene un usuario por su ID.
+     *
+     * @param id El ID del usuario.
+     * @return El objeto [Usuario] si existe, null en caso contrario.
      */
     suspend fun getUsuarioById(id: Int): Usuario? {
         return dbQuery { connection ->
@@ -135,7 +159,10 @@ class AuthService {
     }
 
     /**
-     * ⭐ NUEVO: Obtener usuario por email
+     * Busca un usuario por su correo electrónico.
+     *
+     * @param email El correo electrónico a buscar.
+     * @return El objeto [Usuario] si existe, null en caso contrario.
      */
     suspend fun getUsuarioByEmail(email: String): Usuario? {
         return dbQuery { connection ->
@@ -161,7 +188,12 @@ class AuthService {
     }
 
     /**
-     * Actualizar usuario
+     * Actualiza los datos básicos de un usuario.
+     *
+     * @param id El ID del usuario a actualizar.
+     * @param nombre El nuevo nombre.
+     * @param telefono El nuevo teléfono.
+     * @return true si la actualización fue exitosa.
      */
     suspend fun updateUsuario(id: Int, nombre: String, telefono: String): Boolean {
         return dbQuery { connection ->
@@ -177,11 +209,15 @@ class AuthService {
     }
 
     /**
-     * Cambiar contraseña
+     * Cambia la contraseña de un usuario verificando primero la contraseña actual.
+     *
+     * @param id El ID del usuario.
+     * @param passwordActual La contraseña actual para validación.
+     * @param passwordNuevo La nueva contraseña a establecer.
+     * @return true si el cambio fue exitoso, false si la contraseña actual es incorrecta.
      */
     suspend fun cambiarPassword(id: Int, passwordActual: String, passwordNuevo: String): Boolean {
         return dbQuery { connection ->
-            // Verificar que la contraseña actual sea correcta
             val checkStatement = connection.prepareStatement(
                 "SELECT id FROM usuarios WHERE id = ? AND password = ?"
             )
@@ -191,11 +227,9 @@ class AuthService {
             val checkResult = checkStatement.executeQuery()
 
             if (!checkResult.next()) {
-                // Contraseña actual incorrecta
                 return@dbQuery false
             }
 
-            // Actualizar con la nueva contraseña
             val updateStatement = connection.prepareStatement(
                 "UPDATE usuarios SET password = ? WHERE id = ?"
             )

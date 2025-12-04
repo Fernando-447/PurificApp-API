@@ -399,4 +399,53 @@ class PedidoService {
     suspend fun marcarComoEntregado(pedidoId: Int, observaciones: String = ""): Boolean {
         return actualizarEstado(pedidoId, "Entregado", observaciones)
     }
+
+    /**
+     * Cancela un pedido y restaura el stock de productos
+     */
+    suspend fun cancelarPedido(pedidoId: Int, motivo: String): Map<String, Any> {
+        // Obtener el pedido
+        val pedido = getPedidoById(pedidoId)
+            ?: return mapOf("success" to false, "error" to "Pedido no encontrado")
+
+        // Validar que el pedido puede cancelarse
+        if (pedido.estado !in listOf("Pendiente", "En proceso")) {
+            return mapOf(
+                "success" to false,
+                "error" to "No se puede cancelar un pedido en estado '${pedido.estado}'"
+            )
+        }
+
+        // Obtener los detalles del pedido para restaurar el stock
+        val detalles = getDetallesPedido(pedidoId)
+        if (detalles.isEmpty()) {
+            return mapOf("success" to false, "error" to "No se encontraron detalles del pedido")
+        }
+
+        // Actualizar el estado del pedido a "Cancelado"
+        val success = actualizarEstado(pedidoId, "Cancelado", motivo.ifEmpty { "Cancelado por el cliente" })
+
+        if (success) {
+            // Restaurar el stock de cada producto
+            val productoService = ProductoService()
+            detalles.forEach { detalle ->
+                try {
+                    productoService.aumentarStock(detalle.productoId, detalle.cantidad)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    // Continuar con los demás productos aunque uno falle
+                }
+            }
+
+            return mapOf(
+                "success" to true,
+                "message" to "Pedido cancelado exitosamente y stock restaurado"
+            )
+        } else {
+            return mapOf(
+                "success" to false,
+                "error" to "Error al cancelar el pedido"
+            )
+        }
+    }
 }

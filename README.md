@@ -58,4 +58,4 @@ API RESTful desarrollada con Ktor para la gestión de la aplicación de purifica
 
 ## 📸 Evidencias
 
-Las capturas de pantalla del funcionamiento de la API (Postman/Swagger) se encuentran en la carpeta `docs/screenshots`.
+Las capturas de pantalla del funcionamiento de la API (Ktor) se encuentran en la carpeta `docs/screenshots`.

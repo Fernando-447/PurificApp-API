@@ -55,7 +55,3 @@ API RESTful desarrollada con Ktor para la gestión de la aplicación de purifica
 *   `src/main/kotlin/routes`: Definición de endpoints de la API.
 *   `src/main/kotlin/services`: Lógica de negocio y acceso a datos.
 *   `src/main/kotlin/plugins`: Configuración de Ktor (Routing, Serialization, Security).
-
-## 📸 Evidencias
-
-Las capturas de pantalla del funcionamiento de la API (Ktor) se encuentran en la carpeta `docs/screenshots`.

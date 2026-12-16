@@ -1,4 +1,4 @@
-# ⚙️ PurificApp API — REST Backend in Kotlin + Ktor
+# PurificApp API — REST Backend in Kotlin + Ktor
 
 REST API that powers the [PurificApp Android app](https://github.com/Fernando-447/PurificApp): a water delivery platform with three user roles (**customer**, **provider** and **delivery driver**). It handles accounts, product catalogs, delivery addresses, the full order lifecycle and sales statistics, backed by MySQL.
 
@@ -8,7 +8,7 @@ REST API that powers the [PurificApp Android app](https://github.com/Fernando-44
 
 ---
 
-## ✨ Highlights
+## Highlights
 
 - **41 REST endpoints** grouped by domain: auth, products, orders, addresses, water companies, drivers and statistics
 - **Full order lifecycle:** *Pending → In progress → Delivered / Cancelled*, with driver assignment
@@ -19,7 +19,7 @@ REST API that powers the [PurificApp Android app](https://github.com/Fernando-44
 - **Consistent JSON responses** (`ApiResponse<T>`) and centralized error handling (StatusPages)
 - CORS, request logging and default headers configured as Ktor plugins
 
-## 🛠️ Tech stack
+## Tech stack
 
 | Area | Technology |
 |---|---|
@@ -30,7 +30,7 @@ REST API that powers the [PurificApp Android app](https://github.com/Fernando-44
 | Plugins | ContentNegotiation, CORS, CallLogging, DefaultHeaders, StatusPages |
 | Build | Gradle (Kotlin DSL) |
 
-## 📂 Project structure
+## Project structure
 
 ```
 src/main/kotlin/
@@ -43,7 +43,7 @@ src/main/kotlin/
 
 Layered design: **routes** only handle HTTP (parse request, return response) and delegate to **services**, which contain the business rules and database access.
 
-## 🔌 Endpoints
+## Endpoints
 
 All routes are under `/api`.
 
@@ -57,7 +57,7 @@ All routes are under `/api`.
 | Drivers | `GET /repartidores/purificadora/{id}` · `GET /repartidores/purificadora/{id}/disponibles` · `PUT/DELETE /repartidores/{id}` |
 | Statistics | `GET /estadisticas/purificadora/{id}` · `GET /estadisticas/repartidores/{purificadoraId}` |
 
-## 🚀 Getting started
+## Getting started
 
 **Requirements:** JDK 11+, MySQL 8.
 
@@ -83,20 +83,20 @@ All routes are under `/api`.
    The API starts at `http://localhost:8080/api`.
 5. *(Optional)* Expose it to a physical device with `ngrok http 8080`.
 
-## 🗺️ Roadmap
+## Roadmap
 
 - Hash passwords with bcrypt
 - Token-based authentication (JWT) and per-role authorization on protected routes
 - Restrict CORS to known origins for production
 - Automated endpoint tests
 
-## 👨‍💻 Author
+## Author
 
 **Fernando Vega Negrete** — sole developer (API design, database and business logic).
 Developed for the Mobile App Development course at Universidad Tecnológica del Norte de Guanajuato (UTNG).
 
 [GitHub](https://github.com/Fernando-447) · [LinkedIn](https://www.linkedin.com/in/fernando-vega-negrete)
 
-## 📄 License
+## License
 
 © 2025 Fernando Vega Negrete. All rights reserved. The source code is published for portfolio purposes only; see [LICENSE](LICENSE).

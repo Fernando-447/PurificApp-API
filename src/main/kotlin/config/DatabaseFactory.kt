@@ -12,10 +12,11 @@ object DatabaseFactory {
 
     fun init() {
         val config = HikariConfig().apply {
-            jdbcUrl = "jdbc:mysql://localhost:3306/purificapp_db?useSSL=false&serverTimezone=UTC"
+            jdbcUrl = System.getenv("DB_URL")
+                ?: "jdbc:mysql://localhost:3306/purificapp_db?useSSL=false&serverTimezone=UTC"
             driverClassName = "com.mysql.cj.jdbc.Driver"
-            username = "root"
-            password = "MyDataBase_2025#Fer\$" // Pon tu contraseña de MySQL aquí si tienes
+            username = System.getenv("DB_USER") ?: "root"
+            password = System.getenv("DB_PASSWORD") ?: "" // Set DB_PASSWORD as an environment variable
             maximumPoolSize = 10
             isAutoCommit = false
             transactionIsolation = "TRANSACTION_REPEATABLE_READ"
